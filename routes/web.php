@@ -25,20 +25,23 @@ Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-// Modul Ruangan Poliklinik
-Route::resource('ruangan', RuanganController::class)
-    ->except('show')
-    ->parameters(['ruangan' => 'ruangan']);
-
-// Modul Dokter dan Katalog Farmasi
+// Modul Dokter, Ruangan dan Katalog Farmasi
 Route::middleware('auth')->group(function () {
     Route::resource('dokter', DokterController::class)->only('index');
+
+    Route::resource('ruangan', RuanganController::class)
+        ->only('index')
+        ->parameters(['ruangan' => 'ruangan']);
 
     Route::resource('obat', ObatController::class)->except('show');
 });
 
-// Khusus admin untuk mengelola data dokter
+// Khusus admin
 Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::resource('dokter', DokterController::class)
         ->except(['index', 'show']);
+
+     Route::resource('ruangan', RuanganController::class)
+        ->except(['index', 'show'])
+        ->parameters(['ruangan' => 'ruangan']);
 });
